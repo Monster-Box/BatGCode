@@ -309,6 +309,10 @@ let shellEnvLoaded = false;
 let shellExtraDirs: string[] = [];
 let resolvedShellEnv: Record<string, string> = {};
 
+export function getResolvedShellEnv(): Record<string, string> {
+  return resolvedShellEnv;
+}
+
 // GUI apps on macOS/Linux do not inherit the login shell environment; resolve it like vscode does
 export async function loadShellBinDirs(): Promise<void> {
   if (shellEnvLoaded || process.platform === 'win32') {

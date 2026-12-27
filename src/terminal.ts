@@ -203,7 +203,7 @@ export class TerminalPanel {
 
       const term = new Terminal({
         fontFamily:
-          '"Cascadia Code", "JetBrains Mono", "SF Mono", Menlo, Consolas, "Courier New", monospace',
+          '"Cascadia Code", "JetBrains Mono", "SF Mono", Menlo, Consolas, "PingFang SC", "Hiragino Sans GB", "Heiti SC", "Microsoft YaHei", "Noto Sans CJK SC", "WenQuanYi Micro Hei", "Courier New", monospace',
         fontSize: 13,
         lineHeight: 1.15,
         cursorBlink: true,

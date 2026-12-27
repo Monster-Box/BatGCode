@@ -23,7 +23,7 @@ import type {
   TerminalInfo,
   WorkspaceInfo,
 } from '../shared/types';
-import { LspManager } from './lsp-manager';
+import { getResolvedShellEnv, loadShellBinDirs, LspManager } from './lsp-manager';
 import { getRipgrepPath } from './ripgrep';
 import * as gitOps from './git';
 import { replaceAll, replaceOne, runSearch, type FileChange } from './search';
@@ -1109,11 +1109,12 @@ function registerIpc(): void {
     }
   });
 
-  ipcMain.handle('terminal:create', (event, rawCwd: unknown, rawCols: unknown, rawRows: unknown) => {
+  ipcMain.handle('terminal:create', async (event, rawCwd: unknown, rawCols: unknown, rawRows: unknown) => {
     const cols =
       typeof rawCols === 'number' && Number.isFinite(rawCols) ? Math.max(2, Math.floor(rawCols)) : 80;
     const rows =
       typeof rawRows === 'number' && Number.isFinite(rawRows) ? Math.max(1, Math.floor(rawRows)) : 24;
+    await loadShellBinDirs();
     return spawnTerminal(getState(event), typeof rawCwd === 'string' ? rawCwd : undefined, cols, rows);
   });
 
@@ -1175,8 +1176,20 @@ function spawnTerminal(
       env[key] = value;
     }
   }
+  // merge login shell env (launchd apps miss PATH/LANG etc.)
+  Object.assign(env, getResolvedShellEnv());
   env.TERM = 'xterm-256color';
   env.COLORTERM = 'truecolor';
+  // make sure programs like nano/vim render and accept multibyte (CJK) text properly
+  const currentLocale = env.LC_ALL || env.LC_CTYPE || env.LANG || '';
+  if (!/utf-?8/i.test(currentLocale)) {
+    const utf8 = isMac ? 'en_US.UTF-8' : 'C.UTF-8';
+    if (env.LC_ALL) {
+      delete env.LC_ALL;
+    }
+    env.LANG = utf8;
+    env.LC_CTYPE = utf8;
+  }
   let proc: IPty;
   try {
     proc = spawnPty(file, shellArgs, {
