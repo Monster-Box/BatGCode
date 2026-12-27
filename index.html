@@ -1,0 +1,692 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: batbg:; font-src 'self' data:; worker-src 'self' blob:; connect-src 'self' ws://localhost:* http://localhost:*"
+    />
+    <title>BatGCode</title>
+  </head>
+  <body>
+    <div id="app">
+      <div class="titlebar" id="titlebar">
+        <button
+          class="titlebar-btn"
+          id="btn-titlebar-menu"
+          type="button"
+          title="菜单"
+          data-i18n-title="menu.title"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            width="16"
+            height="16"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+          >
+            <path d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+        <span class="titlebar-title" id="titlebar-title">BatGCode</span>
+      </div>
+      <div class="workbench">
+        <div class="activity-bar">
+          <button
+            class="activity-btn active"
+            id="btn-explorer"
+            type="button"
+            title="资源管理器"
+            data-i18n-title="activity.explorer"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              width="22"
+              height="22"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.6"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" />
+              <path d="M14 3v5h5" />
+            </svg>
+          </button>
+          <button
+            class="activity-btn"
+            id="btn-search"
+            type="button"
+            title="搜索"
+            data-i18n-title="activity.search"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              width="22"
+              height="22"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.6"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <circle cx="11" cy="11" r="7" />
+              <path d="m20 20-3.5-3.5" />
+            </svg>
+          </button>
+          <button
+            class="activity-btn"
+            id="btn-git"
+            type="button"
+            title="源代码管理"
+            data-i18n-title="activity.git"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              width="22"
+              height="22"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.6"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <circle cx="6" cy="5" r="2.2" />
+              <circle cx="6" cy="19" r="2.2" />
+              <circle cx="18" cy="9" r="2.2" />
+              <path d="M6 7.2v9.6M18 11.2c0 3.2-4 3.6-8.2 4.2" />
+            </svg>
+          </button>
+          <button
+            class="activity-btn activity-bottom"
+            id="btn-settings"
+            type="button"
+            title="设置"
+            data-i18n-title="activity.settings"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              width="22"
+              height="22"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.6"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <circle cx="12" cy="12" r="3" />
+              <path
+                d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"
+              />
+            </svg>
+          </button>
+        </div>
+
+        <aside class="sidebar" id="sidebar">
+          <div class="sidebar-header" id="sidebar-header">
+            <span class="sidebar-title" data-i18n="sidebar.explorer">资源管理器</span>
+            <div class="sidebar-actions">
+              <button id="btn-new-file" type="button" title="新建文件"></button>
+              <button id="btn-new-folder" type="button" title="新建文件夹"></button>
+              <button id="btn-refresh" type="button" title="刷新"></button>
+              <button id="btn-collapse" type="button" title="折叠全部"></button>
+            </div>
+          </div>
+          <div class="workspace-name" id="workspace-name" hidden></div>
+          <div class="tree" id="tree"></div>
+          <div class="outline-resizer" id="outline-resizer"></div>
+          <div class="outline-panel" id="outline-panel">
+            <div class="outline-header" id="outline-header">
+              <span class="twisty" id="outline-twisty"></span>
+              <span class="outline-title" data-i18n="outline.title">大纲</span>
+            </div>
+            <div class="outline-list" id="outline-list"></div>
+          </div>
+
+          <div class="search-view" id="search-view" hidden>
+            <div class="sidebar-header">
+              <span class="sidebar-title" data-i18n="search.title">搜索</span>
+            </div>
+            <div class="search-form">
+              <div class="search-row">
+                <input
+                  id="search-input"
+                  class="search-input"
+                  type="text"
+                  placeholder="搜索"
+                  data-i18n-placeholder="search.inputPlaceholder"
+                  spellcheck="false"
+                />
+              </div>
+              <div class="search-row search-toggles">
+                <button
+                  class="search-toggle"
+                  id="search-case"
+                  type="button"
+                  title="区分大小写"
+                  data-i18n-title="search.caseTitle"
+                >
+                  Aa
+                </button>
+                <button
+                  class="search-toggle"
+                  id="search-word"
+                  type="button"
+                  title="全字匹配"
+                  data-i18n-title="search.wordTitle"
+                >
+                  ab
+                </button>
+                <button
+                  class="search-toggle"
+                  id="search-regex"
+                  type="button"
+                  title="使用正则表达式"
+                  data-i18n-title="search.regexTitle"
+                >
+                  .*
+                </button>
+                <button
+                  class="search-toggle"
+                  id="search-preserve"
+                  type="button"
+                  title="保留大小写"
+                  data-i18n-title="search.preserveTitle"
+                >
+                  AB
+                </button>
+                <button
+                  class="search-toggle search-toggle-icon"
+                  id="search-open-only"
+                  type="button"
+                  title="仅在打开的编辑器中搜索"
+                  data-i18n-title="search.onlyOpenTitle"
+                >
+                  <svg
+                    viewBox="0 0 16 16"
+                    width="14"
+                    height="14"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.3"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path d="M9.2 1.8H4.4A1.3 1.3 0 0 0 3.1 3.1v9.8a1.3 1.3 0 0 0 1.3 1.3h7.1a1.3 1.3 0 0 0 1.3-1.3V5.1z" />
+                    <path d="M9.2 1.8v3.4h3.6" />
+                  </svg>
+                </button>
+              </div>
+              <div class="search-row">
+                <input
+                  id="search-replace-input"
+                  class="search-input"
+                  type="text"
+                  placeholder="替换"
+                  data-i18n-placeholder="search.replacePlaceholder"
+                  spellcheck="false"
+                />
+                <button
+                  id="search-replace-all"
+                  class="search-action"
+                  type="button"
+                  data-i18n="search.replaceAll"
+                >
+                  全部替换
+                </button>
+              </div>
+              <input
+                id="search-include"
+                class="search-input search-small"
+                type="text"
+                placeholder="包含的文件（如 *.ts, src/**/include）"
+                data-i18n-placeholder="search.includePlaceholder"
+                spellcheck="false"
+              />
+              <input
+                id="search-exclude"
+                class="search-input search-small"
+                type="text"
+                placeholder="排除的文件（如 *.min.js, dist/**）"
+                data-i18n-placeholder="search.excludePlaceholder"
+                spellcheck="false"
+              />
+              <div id="search-summary" class="search-summary"></div>
+            </div>
+            <div id="search-results" class="search-results"></div>
+          </div>
+
+          <div class="git-view" id="git-view" hidden>
+            <div class="sidebar-header">
+              <span class="sidebar-title" data-i18n="sidebar.git">源代码管理</span>
+              <div class="sidebar-actions">
+                <button
+                  id="git-refresh"
+                  type="button"
+                  title="刷新"
+                  data-i18n-title="git.refresh"
+                ></button>
+              </div>
+            </div>
+            <div class="git-toolbar">
+              <div class="git-branch-row">
+                <div id="git-branch-mount" class="git-branch-mount"></div>
+                <button
+                  id="git-new-branch"
+                  class="git-icon-btn"
+                  type="button"
+                  title="创建新分支"
+                  data-i18n-title="git.newBranchTitle"
+                ></button>
+              </div>
+              <div class="git-new-branch-row" id="git-new-branch-row" hidden>
+                <input
+                  id="git-new-branch-input"
+                  class="search-input"
+                  type="text"
+                  placeholder="新分支名称"
+                  data-i18n-placeholder="git.newBranchPlaceholder"
+                  spellcheck="false"
+                />
+                <button
+                  id="git-new-branch-ok"
+                  class="search-action"
+                  type="button"
+                  data-i18n="git.create"
+                >
+                  创建
+                </button>
+              </div>
+              <div class="git-commit-row">
+                <input
+                  id="git-commit-message"
+                  class="search-input"
+                  type="text"
+                  placeholder="提交信息"
+                  data-i18n-placeholder="git.commitPlaceholder"
+                  spellcheck="false"
+                />
+                <button
+                  id="git-commit-btn"
+                  class="search-action"
+                  type="button"
+                  data-i18n="git.commitBtn"
+                >
+                  提交
+                </button>
+              </div>
+              <div class="git-file-actions">
+                <button id="git-file-history" class="git-file-btn" type="button"></button>
+                <button id="git-file-blame" class="git-file-btn" type="button"></button>
+              </div>
+            </div>
+            <div class="git-scroll">
+              <div id="git-groups" class="git-groups"></div>
+              <div class="git-history-header" id="git-history-header">
+                <span class="twisty" id="git-history-twisty"></span>
+                <span data-i18n="git.history">历史记录</span>
+              </div>
+              <div id="git-log" class="git-log"></div>
+            </div>
+          </div>
+
+          <div class="settings-view" id="settings-view" hidden>
+            <div class="sidebar-header">
+              <span class="sidebar-title" data-i18n="sidebar.settings">设置</span>
+            </div>
+            <div class="settings-list">
+              <label class="setting-item">
+                <input type="checkbox" id="setting-large-file" />
+                <span class="setting-text">
+                  <span class="setting-title" data-i18n="settings.largeFile.title">
+                    大文件自动降级
+                  </span>
+                  <span class="setting-desc" data-i18n="settings.largeFile.desc">
+                    超过 8 MB 的文件以纯文本打开，并关闭 minimap 与语法分析
+                  </span>
+                </span>
+              </label>
+              <label class="setting-item">
+                <input type="checkbox" id="setting-ts-semantic" />
+                <span class="setting-text">
+                  <span class="setting-title" data-i18n="settings.tsSemantic.title">
+                    TypeScript 语义检查
+                  </span>
+                  <span class="setting-desc" data-i18n="settings.tsSemantic.desc">
+                    对 .ts / .js 文件做类型与语义校验并把结果显示在问题面板；关闭后仅保留语法检查
+                  </span>
+                </span>
+              </label>
+              <div class="setting-item setting-column">
+                <span class="setting-text">
+                  <span class="setting-title" data-i18n="settings.problemsLevel.title">
+                    问题面板显示级别
+                  </span>
+                  <span class="setting-desc" data-i18n="settings.problemsLevel.desc">
+                    VSCode 默认隐藏 Hint 级诊断（如 Go 新版语法优化建议）
+                  </span>
+                </span>
+                <div id="setting-problems-mount"></div>
+              </div>
+              <div class="setting-item setting-column">
+                <span class="setting-text">
+                  <span class="setting-title" data-i18n="settings.theme.title">
+                    主题
+                  </span>
+                  <span class="setting-desc" data-i18n="settings.theme.desc">
+                    选择界面主题：暗色、明亮或跟随系统
+                  </span>
+                </span>
+                <div id="setting-theme-mount"></div>
+              </div>
+              <div class="setting-item setting-column">
+                <span class="setting-text">
+                  <span class="setting-title" data-i18n="settings.deleteMode.title">
+                    删除方式
+                  </span>
+                  <span class="setting-desc" data-i18n="settings.deleteMode.desc">
+                    选择删除文件或文件夹时的处理方式
+                  </span>
+                </span>
+                <div id="setting-delete-mount"></div>
+              </div>
+              <div class="setting-item setting-column">
+                <span class="setting-text">
+                  <span class="setting-title" data-i18n="settings.language.title">
+                    界面语言
+                  </span>
+                  <span class="setting-desc" data-i18n="settings.language.desc">
+                    选择显示语言，切换后窗口会重新加载
+                  </span>
+                </span>
+                <div id="setting-locale-mount"></div>
+              </div>
+              <div class="settings-section">
+                <div class="settings-section-title" data-i18n="settings.explorer.title">
+                  资源管理器
+                </div>
+                <div class="settings-section-desc" data-i18n="settings.explorer.desc">
+                  文件视图的排序、文件夹压缩显示与 Git 状态装饰
+                </div>
+                <div class="setting-item setting-column">
+                  <span class="setting-text">
+                    <span class="setting-title" data-i18n="settings.explorerSort.title">排序方式</span>
+                    <span class="setting-desc" data-i18n="settings.explorerSort.desc">
+                      控制资源管理器中文件和文件夹的排列顺序
+                    </span>
+                  </span>
+                  <div id="setting-explorer-sort-mount"></div>
+                </div>
+                <label class="setting-item">
+                  <input type="checkbox" id="setting-explorer-reverse" />
+                  <span class="setting-text">
+                    <span class="setting-title" data-i18n="settings.explorerReverse.title">
+                      倒序排列
+                    </span>
+                    <span class="setting-desc" data-i18n="settings.explorerReverse.desc">
+                      反转当前的排序结果
+                    </span>
+                  </span>
+                </label>
+                <label class="setting-item">
+                  <input type="checkbox" id="setting-explorer-compact" />
+                  <span class="setting-text">
+                    <span class="setting-title" data-i18n="settings.explorerCompact.title">
+                      紧凑文件夹
+                    </span>
+                    <span class="setting-desc" data-i18n="settings.explorerCompact.desc">
+                      把只包含单个子文件夹的目录链合并为一行，例如 src/components
+                    </span>
+                  </span>
+                </label>
+                <label class="setting-item">
+                  <input type="checkbox" id="setting-explorer-decorations" />
+                  <span class="setting-text">
+                    <span class="setting-title" data-i18n="settings.explorerDecorations.title">
+                      Git 装饰
+                    </span>
+                    <span class="setting-desc" data-i18n="settings.explorerDecorations.desc">
+                      在资源管理器中显示文件和文件夹的 Git 状态颜色与徽标
+                    </span>
+                  </span>
+                </label>
+              </div>
+              <div class="settings-section">
+                <div class="settings-section-title" data-i18n="settings.bg.title">
+                  界面背景图片
+                </div>
+                <div class="settings-section-desc" data-i18n="settings.bg.desc">
+                  为代码区、左侧栏、底部面板设置背景图片，并调整透明度
+                </div>
+                <div class="bg-slots" id="bg-slots"></div>
+                <label class="setting-item bg-switch">
+                  <input type="checkbox" id="setting-bg-terminal" />
+                  <span class="setting-text">
+                    <span class="setting-title" data-i18n="settings.bg.terminal.title">
+                      将背景应用到终端
+                    </span>
+                    <span class="setting-desc" data-i18n="settings.bg.terminal.desc">
+                      终端区域透出底部面板的背景图片（快捷键 Ctrl+Alt+T）
+                    </span>
+                  </span>
+                </label>
+                <label class="setting-item bg-switch">
+                  <input type="checkbox" id="setting-bg-outline" />
+                  <span class="setting-text">
+                    <span class="setting-title" data-i18n="settings.bg.outline.title">
+                      将背景应用到大纲
+                    </span>
+                    <span class="setting-desc" data-i18n="settings.bg.outline.desc">
+                      大纲面板透出左侧栏的背景图片（快捷键 Ctrl+Alt+O）
+                    </span>
+                  </span>
+                </label>
+              </div>
+            </div>
+          </div>
+        </aside>
+        <div class="sidebar-resizer" id="sidebar-resizer"></div>
+
+        <main class="main-area">
+          <div class="tabs-bar">
+            <div class="tabs" id="tabs"></div>
+            <button class="tabs-scroll-btn left" id="tabs-scroll-left" type="button" hidden></button>
+            <button class="tabs-scroll-btn right" id="tabs-scroll-right" type="button" hidden></button>
+          </div>
+          <div class="breadcrumbs" id="breadcrumbs" hidden></div>
+          <div class="editor-area" id="editor-area">
+            <div class="editor-host" id="editor-host"></div>
+            <div class="welcome" id="welcome">
+              <div class="welcome-inner">
+                <div class="welcome-content">
+                  <h1 class="welcome-title">BatGCode</h1>
+                  <p class="welcome-subtitle">Edit the world!</p>
+                  <p class="welcome-loading" id="welcome-loading" data-i18n="welcome.loading">
+                    正在加载编辑器…
+                  </p>
+                  <div class="welcome-actions">
+                    <button class="welcome-link" id="welcome-open-file" type="button"></button>
+                    <button class="welcome-link" id="welcome-open-folder" type="button"></button>
+                  </div>
+                  <h2 class="welcome-heading" data-i18n="welcome.recent">Recent</h2>
+                  <div class="recent-list" id="recent-list"></div>
+                </div>
+                <div class="welcome-logo-wrap">
+                  <img class="welcome-logo" id="welcome-logo" alt="BatGCode" draggable="false" />
+                </div>
+              </div>
+            </div>
+            <div class="diff-view" id="diff-view" hidden>
+              <div class="diff-header">
+                <span class="diff-title" id="diff-title"></span>
+                <div class="diff-hunk-bar" id="diff-hunk-bar" hidden>
+                  <button
+                    class="diff-hunk-nav"
+                    id="diff-hunk-prev"
+                    type="button"
+                    title="Previous hunk"
+                  ></button>
+                  <span class="diff-hunk-label" id="diff-hunk-label"></span>
+                  <button
+                    class="diff-hunk-nav"
+                    id="diff-hunk-next"
+                    type="button"
+                    title="Next hunk"
+                  ></button>
+                  <button
+                    class="diff-hunk-btn"
+                    id="diff-hunk-stage"
+                    type="button"
+                  ></button>
+                  <button
+                    class="diff-hunk-btn danger"
+                    id="diff-hunk-discard"
+                    type="button"
+                  ></button>
+                </div>
+                <button
+                  class="diff-close"
+                  id="diff-close"
+                  type="button"
+                  title="关闭"
+                  data-i18n-title="tabs.close"
+                ></button>
+              </div>
+              <div class="diff-editor-host" id="diff-editor-host"></div>
+            </div>
+            <div class="history-view" id="history-view" hidden>
+              <div class="diff-header">
+                <span class="diff-title" id="history-title"></span>
+                <button
+                  class="diff-close"
+                  id="history-close"
+                  type="button"
+                  title="关闭历史记录"
+                  data-i18n-title="history.closeTitle"
+                ></button>
+              </div>
+              <div class="history-list" id="history-list"></div>
+            </div>
+            <div class="multi-diff-view" id="multi-diff-view" hidden>
+              <div class="diff-header">
+                <span class="diff-title" id="multi-diff-title"></span>
+                <button
+                  class="diff-close"
+                  id="multi-diff-close"
+                  type="button"
+                  title="关闭"
+                  data-i18n-title="tabs.close"
+                ></button>
+              </div>
+              <div class="multi-diff-list" id="multi-diff-list"></div>
+            </div>
+          </div>
+          <div class="panel" id="panel" hidden>
+            <div class="panel-resize" id="panel-resize"></div>
+            <div class="panel-header">
+              <div class="panel-tabs">
+                <button class="panel-tab-btn" id="panel-tab-problems" type="button">
+                  <span data-i18n="problems.title">问题</span>
+                  <span class="panel-badge" id="problems-badge" hidden></span>
+                </button>
+                <button class="panel-tab-btn" id="panel-tab-terminal" type="button">
+                  <span data-i18n="terminal.title">终端</span>
+                </button>
+              </div>
+              <div class="panel-actions" id="problems-actions">
+                <button
+                  class="panel-regex"
+                  id="problems-regex"
+                  type="button"
+                  title="使用正则表达式筛选"
+                  data-i18n-title="problems.regexTitle"
+                >
+                  .*
+                </button>
+                <input
+                  class="panel-filter"
+                  id="problems-filter"
+                  type="text"
+                  placeholder="筛选问题（空格分隔多个关键词）"
+                  spellcheck="false"
+                />
+                <button
+                  class="panel-close"
+                  id="panel-close"
+                  type="button"
+                  title="关闭面板"
+                  data-i18n-title="problems.closeTitle"
+                ></button>
+              </div>
+              <div class="panel-actions terminal-actions" id="terminal-actions" hidden>
+                <div class="terminal-tabs" id="terminal-tabs"></div>
+                <button
+                  class="terminal-action"
+                  id="terminal-new"
+                  type="button"
+                  title="新建终端"
+                  data-i18n-title="terminal.newTitle"
+                ></button>
+                <button
+                  class="terminal-action"
+                  id="terminal-kill"
+                  type="button"
+                  title="终止终端"
+                  data-i18n-title="terminal.killTitle"
+                ></button>
+                <button
+                  class="panel-close"
+                  id="terminal-close"
+                  type="button"
+                  title="关闭面板"
+                  data-i18n-title="problems.closeTitle"
+                ></button>
+              </div>
+            </div>
+            <div class="problems-list" id="problems-list"></div>
+            <div class="terminal-body" id="terminal-body" hidden>
+              <div class="terminal-host" id="terminal-host"></div>
+            </div>
+          </div>
+        </main>
+      </div>
+
+      <footer class="statusbar" id="statusbar">
+        <div class="status-left">
+          <span class="status-item" id="status-workspace"></span>
+          <button
+            class="status-item status-btn status-problems"
+            id="status-problems"
+            type="button"
+            title="问题"
+          >
+            <span class="problem-count" id="status-errors"></span>
+            <span class="problem-count" id="status-warnings"></span>
+          </button>
+        </div>
+        <div class="status-right">
+          <span class="status-item status-dirty" id="status-dirty" hidden></span>
+          <button
+            class="status-item status-btn"
+            id="status-eol"
+            type="button"
+            title="切换换行符"
+            data-i18n-title="status.eolTitle"
+          ></button>
+          <span class="status-item" id="status-encoding">UTF-8</span>
+          <span class="status-item" id="status-language"></span>
+          <span class="status-item" id="status-cursor"></span>
+        </div>
+      </footer>
+
+      <div class="quick-open" id="quick-open" hidden></div>
+      <div class="modal-backdrop" id="modal-backdrop" hidden></div>
+      <div class="context-menu" id="context-menu" hidden></div>
+      <div class="toast" id="toast" hidden></div>
+    </div>
+    <script type="module" src="/src/boot.ts"></script>
+  </body>
+</html>

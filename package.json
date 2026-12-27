@@ -1,0 +1,145 @@
+{
+  "name": "batgcode",
+  "productName": "BatGCode",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A lightweight VSCode-like code editor built with Electron + Monaco Editor",
+  "author": "batgcode",
+  "main": "dist-electron/main.cjs",
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "build": "vite build && node scripts/build-electron.mjs",
+    "start": "electron .",
+    "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.electron.json",
+    "smoke": "node scripts/smoke.mjs",
+    "dist": "npm run build && electron-builder",
+    "dist:win": "npm run build && electron-builder --win",
+    "dist:mac": "npm run build && electron-builder --mac",
+    "dist:linux": "npm run build && electron-builder --linux"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "electron": "^38.8.6",
+    "electron-builder": "^26.18.0",
+    "emmet-monaco-es": "^5.7.0",
+    "esbuild": "^0.28.2",
+    "monaco-editor": "^0.58.0",
+    "typescript": "^5.9.3",
+    "vite": "^7.3.8"
+  },
+  "build": {
+    "appId": "com.batgcode.app",
+    "productName": "BatGCode",
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "files": [
+      "dist/**/*",
+      "dist-electron/**/*",
+      "node_modules/@lydell/**/*",
+      "package.json"
+    ],
+    "asar": true,
+    "win": {
+      "extraResources": [
+        {
+          "from": "resources/rg/win32-${arch}",
+          "to": "rg"
+        },
+        {
+          "from": "build/icon.png",
+          "to": "icon.png"
+        }
+      ],
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "zip",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "BatGCode",
+      "artifactName": "${productName}-${version}-win-setup.${ext}"
+    },
+    "portable": {
+      "artifactName": "${productName}-${version}-win-portable.${ext}"
+    },
+    "mac": {
+      "category": "public.app-category.developer-tools",
+      "extraResources": [
+        {
+          "from": "resources/rg/darwin-${arch}",
+          "to": "rg"
+        },
+        {
+          "from": "build/icon.png",
+          "to": "icon.png"
+        }
+      ],
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "x64",
+            "arm64"
+          ]
+        },
+        {
+          "target": "zip",
+          "arch": [
+            "x64",
+            "arm64"
+          ]
+        }
+      ],
+      "artifactName": "${productName}-${version}-mac-${arch}.${ext}"
+    },
+    "linux": {
+      "category": "Development",
+      "extraResources": [
+        {
+          "from": "resources/rg/linux-${arch}",
+          "to": "rg"
+        },
+        {
+          "from": "build/icon.png",
+          "to": "icon.png"
+        }
+      ],
+      "target": [
+        "AppImage"
+      ],
+      "artifactName": "${productName}-${version}-linux-${arch}.${ext}"
+    },
+    "asarUnpack": [
+      "node_modules/@lydell/node-pty-*/prebuilds/**",
+      "**/*.node"
+    ]
+  },
+  "dependencies": {
+    "@lydell/node-pty": "^1.2.0-beta.19",
+    "@xterm/addon-fit": "^0.11.0",
+    "@xterm/xterm": "^6.0.0"
+  }
+}
